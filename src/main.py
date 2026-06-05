@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
+from memory import memory
 
 # =========================================
 # 🔵 CONFIGURACIÓN
@@ -202,6 +203,34 @@ Selecciona tipo de análisis:
 
 opcion = input("Opción: ")
 
+# =========================================
+# 🔥 PLANIFICACIÓN DEL AGENTE
+# =========================================
+
+print("\n🧠 Planificando análisis...\n")
+
+if opcion == "1":
+    print("✅ Estrategia seleccionada: Scouting general")
+    prioridad = "Análisis completo de rendimiento"
+
+elif opcion == "2":
+    print("✅ Estrategia seleccionada: Talento joven")
+    prioridad = "Detectar proyección futura"
+
+elif opcion == "3":
+    print("✅ Estrategia seleccionada: Talento oculto")
+    prioridad = "Buscar jugadores poco conocidos"
+
+elif opcion == "4":
+    print("✅ Estrategia seleccionada: Fichajes")
+    prioridad = "Evaluar riesgo y rendimiento"
+
+else:
+    print("⚠️ Estrategia por defecto")
+    prioridad = "Análisis estándar"
+
+print(f"🎯 Prioridad actual: {prioridad}\n")
+
 if opcion == "1":
     prompt_final = prompt_scouting
 elif opcion == "2":
@@ -213,6 +242,17 @@ elif opcion == "4":
 else:
     print("⚠️ Opción inválida, usando scouting general")
     prompt_final = prompt_scouting
+
+# =========================================
+# 🔥 MEMORIA DEL AGENTE
+# =========================================
+
+chat_history = memory.load_memory_variables({})
+
+historial = ""
+
+for mensaje in chat_history.get("chat_history", []):
+    historial += str(mensaje.content) + "\n"
 
 # =========================================
 # 🔥 LLAMADA IA (CONTROLADA / SERIA)
@@ -227,13 +267,30 @@ response_rag = client.chat.completions.create(
         },
         {
             "role": "user",
-            "content": prompt_final
+            "content": f"""
+Historial de conversación:
+{historial}
+
+Nueva consulta:
+{prompt_final}
+"""
         }
     ],
-    temperature=0.2,   # 🔥 poca creatividad = más realista
+    temperature=0.2,
     top_p=0.9,
     max_tokens=600
 )
 
 print("\n🧠 RESPUESTA IA (RAG):\n")
 print(response_rag.choices[0].message.content)
+
+# =========================================
+# 🔥 GUARDAR MEMORIA
+# =========================================
+
+memory.save_context(
+    {"input": prompt_final},
+    {"output": response_rag.choices[0].message.content}
+)
+
+
