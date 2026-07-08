@@ -1,10 +1,13 @@
 import json
 import os
+import psutil
 from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 from memory import memory
-
+from logger import guardar_log
+import time
+from datetime import datetime
 # =========================================
 # 🔵 CONFIGURACIÓN
 # =========================================
@@ -35,6 +38,12 @@ print("\n📋 Lista de jugadores:\n")
 
 for jugador in jugadores:
     print(f"{jugador['nombre']} - {jugador['posicion']} - {jugador['goles']} goles")
+
+# =========================================
+# 🔵 CONFIGURACIÓN DE LOGS
+# =========================================
+
+ruta_logs = Path(__file__).resolve().parent.parent / "logs" / "logs.jsonl"
 
 # =========================================
 # 🔵 FUNCIÓN RAG (RETRIEVAL)
@@ -105,12 +114,30 @@ resultados = buscar_jugadores(
     rendimiento="Alto"
 )
 
+# =========================================
+# 🔥 PROCESO RAG
+# =========================================
+
+print("\n🔍 Ejecutando proceso RAG...\n")
+
+print("✔ Paso 1: Recuperando jugadores desde la base de datos")
+print("✔ Paso 2: Aplicando filtros")
+print(f"✔ Paso 3: Se encontraron {len(resultados)} jugadores")
+
+print("\n📌 Criterios utilizados:")
+print("   • Posición: Delantero")
+print("   • Edad máxima: 23 años")
+print("   • Rendimiento: Alto\n")
+
 # 🔥 Mostrar resultados
 print("📊 Jugadores encontrados:\n")
 for j in resultados:
     print(f"{j['nombre']} ({j['edad']} años) - {j['goles']} goles")
 
 # 🔥 Crear contexto
+
+print("\n📄 Construyendo contexto para el modelo...\n")
+
 contexto = ""
 
 for j in resultados:
@@ -125,21 +152,48 @@ Descripción: {j['descripcion']}
 ---
 """
 
+print("✅ Contexto generado correctamente.\n")
+
 # =========================================
 # 🔥 PROMPTS PRO
 # =========================================
 
 prompt_scouting = f"""
-Eres un scout profesional de fútbol chileno.
+# Rol
 
-Analiza los siguientes jugadores:
+Eres un scout profesional de fútbol chileno contratado por un club de primera división.
+
+# Objetivo
+
+Analizar los jugadores recuperados desde la base de datos y recomendar los tres mejores según su rendimiento.
+
+# Información disponible
 
 {contexto}
 
-Entrega:
-- Top 3 jugadores recomendados
-- Justificación
-- Proyección futura
+# Reglas
+
+- Utiliza únicamente la información entregada.
+- No inventes estadísticas.
+- Justifica cada decisión utilizando los datos.
+- Considera edad, goles, asistencias, rendimiento y descripción.
+- Prioriza el rendimiento deportivo antes que la edad.
+
+# Formato
+
+Para cada jugador entrega:
+
+• Nombre
+
+• Motivos de la recomendación
+
+• Fortalezas
+
+• Debilidades
+
+• Proyección
+
+Al finalizar indica cuál sería el mejor fichaje.
 """
 
 prompt_sub20 = f"""
@@ -158,20 +212,38 @@ Entrega:
 """
 
 prompt_low_profile = f"""
-Eres un scout profesional.
+# Rol
 
-Tu objetivo es encontrar talento oculto.
+Eres un scout especializado en descubrir talento oculto.
 
-Usa SOLO esta información:
+# Objetivo
+
+Encontrar jugadores con gran potencial que todavía no sean figuras consolidadas.
+
+# Contexto
 
 {contexto}
 
-Recomienda jugadores poco conocidos con alto potencial.
+# Reglas
 
-Entrega:
-- Jugadores recomendados
-- Por qué son fichajes inteligentes
-- Riesgos
+- Usa únicamente los datos disponibles.
+- Justifica todas las recomendaciones.
+- Analiza el potencial de crecimiento.
+- Considera rendimiento, edad y descripción.
+
+# Formato
+
+Para cada jugador entrega:
+
+• Nombre
+
+• Motivos por los que es un talento oculto
+
+• Riesgos del fichaje
+
+• Potencial de desarrollo
+
+Finaliza indicando cuál sería la apuesta más rentable.
 """
 
 prompt_fichaje = f"""
@@ -201,7 +273,20 @@ Selecciona tipo de análisis:
 4. Fichajes Recomendados
 """)
 
-opcion = input("Opción: ")
+# =========================================
+# 🔒 VALIDACIÓN DE ENTRADA
+# =========================================
+
+while True:
+
+    opcion = input("Opción: ").strip()
+
+    if opcion in ["1", "2", "3", "4"]:
+        break
+
+    print("\n❌ Opción inválida.")
+    print("Ingrese únicamente 1, 2, 3 o 4.\n")
+
 
 # =========================================
 # 🔥 PLANIFICACIÓN DEL AGENTE
@@ -225,29 +310,28 @@ elif opcion == "4":
     print("✅ Estrategia seleccionada: Fichajes")
     prioridad = "Evaluar riesgo y rendimiento"
 
-else:
-    print("⚠️ Estrategia por defecto")
-    prioridad = "Análisis estándar"
-
 print(f"🎯 Prioridad actual: {prioridad}\n")
+
 
 if opcion == "1":
     prompt_final = prompt_scouting
+
 elif opcion == "2":
     prompt_final = prompt_sub20
+
 elif opcion == "3":
     prompt_final = prompt_low_profile
+
 elif opcion == "4":
     prompt_final = prompt_fichaje
-else:
-    print("⚠️ Opción inválida, usando scouting general")
-    prompt_final = prompt_scouting
-
 # =========================================
 # 🔥 MEMORIA DEL AGENTE
 # =========================================
-
 chat_history = memory.load_memory_variables({})
+
+cantidad = len(chat_history.get("chat_history", []))
+
+print(f"🧠 Memoria recuperada: {cantidad} conversaciones.\n")
 
 historial = ""
 
@@ -258,31 +342,126 @@ for mensaje in chat_history.get("chat_history", []):
 # 🔥 LLAMADA IA (CONTROLADA / SERIA)
 # =========================================
 
-response_rag = client.chat.completions.create(
-    model="gpt-4o-mini",
-    messages=[
-        {
-            "role": "system",
-            "content": "Eres un scout profesional de fútbol. Responde de forma seria, objetiva y basada solo en los datos entregados. No inventes información."
-        },
-        {
-            "role": "user",
-            "content": f"""
-Historial de conversación:
+# =========================================
+# 🔒 USO RESPONSABLE DEL AGENTE
+# =========================================
+
+print("\n🔒 Uso responsable del agente")
+print("• El análisis utiliza únicamente los datos disponibles en la base de jugadores.")
+print("• No se procesan datos personales sensibles.")
+print("• La API Key se gestiona mediante variables de entorno (.env).")
+print("• Las recomendaciones generadas por IA son un apoyo para la toma de decisiones y no reemplazan el criterio de un scout profesional.\n")
+
+# =========================================
+# ⏱️ INICIO MEDICIÓN DE LATENCIA
+# =========================================
+
+inicio = time.time()
+
+# =========================================
+# ⚠️ CONTROL DE ERRORES
+# =========================================
+
+errores = 0
+respuesta_generada = True
+
+try:
+
+    response_rag = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "Eres un scout profesional de fútbol. "
+                    "Responde de forma seria, objetiva y basada únicamente en los datos entregados. "
+                    "No inventes información bajo ninguna circunstancia."
+                )
+            },
+            {
+                "role": "user",
+                "content": f"""
+📊 CONTEXTO RECUPERADO (RAG)
+----------------------------
+🧠 Historial de conversación:
 {historial}
 
-Nueva consulta:
+⚽ Consulta del usuario:
 {prompt_final}
+
+🎯 Instrucción:
+Usa SOLO la información entregada arriba para analizar jugadores y responder.
 """
-        }
-    ],
-    temperature=0.2,
-    top_p=0.9,
-    max_tokens=600
+            }
+        ],
+        temperature=0.2,
+        top_p=0.9,
+        max_tokens=600
+    )
+
+except Exception as error:
+
+    errores = 1
+    respuesta_generada = False
+
+    print("\n❌ Error durante la ejecución del modelo:")
+    print(error)
+
+    response_rag = None
+
+# =========================================
+# ⏱️ FIN MEDICIÓN DE LATENCIA
+# =========================================
+
+fin = time.time()
+latencia = round(fin - inicio, 3)
+
+# =========================================
+# 💾 MEDICIÓN DE USO DE RECURSOS
+# =========================================
+
+proceso = psutil.Process(os.getpid())
+
+memoria_usada = round(
+    proceso.memory_info().rss / (1024 * 1024),
+    2
 )
 
+
+print("\n🚀 Enviando contexto recuperado al modelo GPT-4o Mini...\n")
+
 print("\n🧠 RESPUESTA IA (RAG):\n")
-print(response_rag.choices[0].message.content)
+
+if respuesta_generada:
+
+    print(response_rag.choices[0].message.content)
+
+else:
+
+    print("No fue posible generar una respuesta.")
+
+print(f"\n⏱️ Latencia de respuesta: {latencia} segundos")
+print(f"💾 Memoria utilizada: {memoria_usada} MB")
+
+
+# =========================================
+# 📝 GUARDAR LOG DE EJECUCIÓN
+# =========================================
+
+guardar_log(
+    consulta=consulta,
+    opcion=opcion,
+    prioridad=prioridad,
+    jugadores_recuperados=len(resultados),
+    latencia=latencia,
+    memoria_mb=memoria_usada,
+    modelo="gpt-4o-mini",
+    respuesta_generada=True,
+    errores=0
+)
+
+print("📝 Log guardado correctamente.")
+
 
 # =========================================
 # 🔥 GUARDAR MEMORIA
@@ -292,5 +471,3 @@ memory.save_context(
     {"input": prompt_final},
     {"output": response_rag.choices[0].message.content}
 )
-
-

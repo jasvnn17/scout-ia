@@ -1,143 +1,161 @@
 # ⚽ Scout-IA
 
-Sistema inteligente de scouting de jugadores de fútbol utilizando IA generativa, RAG y memoria conversacional.
+## Sistema inteligente de scouting de jugadores de fútbol utilizando IA generativa, RAG, memoria conversacional y observabilidad.
 
 ---
 
 # 📌 Descripción
 
-Scout-IA es un agente funcional desarrollado en Python que utiliza modelos de lenguaje (LLM) para analizar jugadores de fútbol y recomendar talentos según distintos criterios.
+Scout-IA es un agente inteligente desarrollado en Python que utiliza modelos de lenguaje (LLM) para analizar jugadores de fútbol y generar recomendaciones deportivas.
 
-El sistema implementa:
+El sistema permite realizar procesos de scouting utilizando información almacenada de jugadores, aplicando filtros según criterios deportivos y generando análisis mediante inteligencia artificial.
 
-* Retrieval Augmented Generation (RAG)
-* Memoria conversacional
-* Planificación de tareas
-* Toma de decisiones adaptativa
-* Orquestación de componentes IA
+La solución implementa:
+
+- Retrieval Augmented Generation (RAG).
+- Memoria conversacional.
+- Planificación dinámica.
+- Toma de decisiones adaptativa.
+- Observabilidad del agente.
+- Registro de eventos mediante logs.
+- Dashboard de monitoreo.
 
 ---
 
 # 🚀 Tecnologías utilizadas
 
-* Python 3.11
-* OpenAI API
-* LangChain
-* python-dotenv
-* JSON
-* GitHub
+| Tecnología | Uso |
+|---|---|
+| Python 3.11 | Desarrollo del agente |
+| OpenAI API | Modelo generativo GPT-4o-mini |
+| LangChain | Gestión de memoria conversacional |
+| Streamlit | Dashboard de monitoreo |
+| Pandas | Procesamiento de datos |
+| Matplotlib | Visualización gráfica |
+| Psutil | Medición de uso de memoria |
+| JSON | Almacenamiento de jugadores |
+| JSONL | Registro de ejecuciones |
+| python-dotenv | Gestión de variables de entorno |
+| GitHub | Control de versiones |
 
 ---
 
-# 🧠 Framework utilizado
+# 🧠 Modelo de Inteligencia Artificial
 
-Se utilizó LangChain para implementar la memoria conversacional y la gestión del contexto del agente.
+El agente utiliza:
 
-También se utilizó OpenAI GPT-4o-mini como modelo principal para el razonamiento y generación de respuestas.
+## GPT-4o-mini
+
+Modelo encargado de:
+
+- Analizar jugadores.
+- Generar recomendaciones.
+- Evaluar posibles fichajes.
+- Crear conclusiones deportivas.
+
+El modelo trabaja únicamente con la información recuperada desde la base de datos del sistema, reduciendo respuestas incorrectas o información inventada.
 
 ---
 
 # 🔥 Funcionalidades del agente
 
-El agente puede:
+Scout-IA permite:
 
-✅ Analizar jugadores individualmente
-✅ Recomendar talentos Sub-20
-✅ Detectar talento oculto
-✅ Recomendar fichajes
-✅ Mantener memoria conversacional
-✅ Planificar tareas según prioridad
-✅ Ajustar decisiones según el escenario seleccionado
+✅ Analizar jugadores individualmente.
+
+✅ Recomendar talentos Sub-20.
+
+✅ Detectar talento oculto.
+
+✅ Recomendar fichajes.
+
+✅ Mantener memoria conversacional.
+
+✅ Planificar análisis según prioridad.
+
+✅ Recuperar información mediante RAG.
+
+✅ Registrar métricas de rendimiento.
+
+✅ Analizar comportamiento mediante dashboard.
 
 ---
 
-# 🧠 Memoria implementada
+# 🏗️ Arquitectura del agente
 
-El sistema utiliza memoria conversacional mediante:
+Flujo general:
 
-```python id="op2bx7"
+```
+Usuario
+   ↓
+Consulta
+   ↓
+Planificación del agente
+   ↓
+Retrieval de jugadores (RAG)
+   ↓
+Aplicación de filtros
+   ↓
+Construcción del contexto
+   ↓
+Memoria conversacional
+   ↓
+GPT-4o-mini
+   ↓
+Respuesta generada
+   ↓
+Registro de métricas y logs
+```
+
+---
+
+# 🔎 Retrieval Augmented Generation (RAG)
+
+El sistema utiliza recuperación aumentada de información para seleccionar jugadores antes de enviarlos al modelo generativo.
+
+Proceso:
+
+1. Carga de jugadores desde JSON.
+2. Aplicación de filtros:
+   - Posición.
+   - Edad.
+   - Rendimiento.
+3. Construcción del contexto.
+4. Envío del contexto al modelo IA.
+5. Generación de recomendación.
+
+---
+
+# 🧩 Planificación dinámica del agente
+
+El usuario puede seleccionar diferentes estrategias:
+
+| Opción | Estrategia |
+|---|---|
+| 1 | Scouting general |
+| 2 | Talento Sub-20 |
+| 3 | Talento oculto |
+| 4 | Fichajes recomendados |
+
+Cada opción modifica:
+
+- Prioridad del análisis.
+- Objetivo del scouting.
+- Criterios utilizados.
+
+---
+
+# 🧠 Memoria conversacional
+
+La memoria se implementa mediante:
+
+```
 ConversationBufferMemory
 ```
 
-Esto permite mantener continuidad en tareas prolongadas y recordar interacciones anteriores.
+Utilizando LangChain:
 
----
-
-# ⚙️ Planificación del agente
-
-El agente implementa planificación dinámica según la opción seleccionada por el usuario:
-
-| Opción | Estrategia       |
-| ------ | ---------------- |
-| 1      | Scouting general |
-| 2      | Talento joven    |
-| 3      | Talento oculto   |
-| 4      | Fichajes         |
-
-Cada estrategia modifica:
-
-* prioridad del análisis
-* comportamiento del agente
-* enfoque del razonamiento
-
----
-
-# 🔄 Orquestación del sistema
-
-Flujo general del agente:
-
-1. Carga de datos JSON
-2. Retrieval de jugadores
-3. Construcción del contexto
-4. Planificación de tareas
-5. Recuperación de memoria
-6. Llamada al modelo IA
-7. Generación de respuesta
-8. Guardado en memoria
-
----
-
-# 📂 Estructura del proyecto
-
-```bash id="2mr1cs"
-scout-ia/
-│
-├── data/
-│   └── jugadores.json
-│
-├── src/
-│   ├── main.py
-│   ├── memory.py
-│   └── tools.py
-│
-├── .env
-├── requirements.txt
-└── README.md
-```
-
----
-
-# 📄 Descripción de archivos principales
-
-## main.py
-
-Archivo principal del agente.
-
-Funciones:
-
-* Carga de datos
-* Retrieval RAG
-* Planificación
-* Integración con IA
-* Generación de respuestas
-* Gestión de memoria
-
----
-
-## memory.py
-
-Gestiona la memoria conversacional usando LangChain(codigo utlizado).
-
+```python
 from langchain.memory import ConversationBufferMemory
 
 memory = ConversationBufferMemory(
@@ -146,67 +164,248 @@ memory = ConversationBufferMemory(
 )
 ```
 
+Permite mantener contexto entre diferentes consultas del usuario.
+
+---
+
+# 📊 Sistema de observabilidad
+
+Para la Evaluación Parcial N°3 se incorporaron métricas para evaluar el comportamiento del agente.
+
+## Métricas implementadas
+
+### ⏱️ Latencia
+
+Mide el tiempo de respuesta del modelo.
+
+Resultado obtenido:
+
+```
+Latencia promedio:
+8.2 segundos
+```
+
+---
+
+### 💾 Uso de memoria
+
+Permite evaluar consumo de recursos.
+
+Resultado obtenido:
+
+```
+Memoria promedio:
+88.72 MB
+```
+
+---
+
+### ✅ Consistencia
+
+Evalúa respuestas generadas correctamente.
+
+Resultado obtenido:
+
+```
+Consistencia:
+100%
+```
+
+---
+
+### ❌ Errores
+
+Registra fallos durante la ejecución.
+
+Resultado obtenido:
+
+```
+Errores:
+0
+```
+
+---
+
+# 📝 Sistema de logs y trazabilidad
+
+El agente genera registros automáticos en:
+
+```
+logs/logs.jsonl
+```
+
+Cada ejecución almacena:
+
+- Fecha.
+- Consulta realizada.
+- Estrategia seleccionada.
+- Prioridad.
+- Jugadores recuperados.
+- Latencia.
+- Modelo utilizado.
+- Estado de respuesta.
+- Errores detectados.
+
+Ejemplo:
+
+```json
+{
+"consulta":"Recomiéndame delanteros jóvenes",
+"opcion":"4",
+"jugadores_recuperados":5,
+"latencia":6.9,
+"modelo":"gpt-4o-mini",
+"errores":0
+}
+```
+
+---
+
+# 📈 Dashboard de monitoreo
+
+Se desarrolló un dashboard utilizando:
+
+```
+Streamlit
+```
+
+El dashboard permite visualizar:
+
+- Total de ejecuciones.
+- Latencia promedio.
+- Uso de memoria.
+- Cantidad de errores.
+- Jugadores recuperados.
+- Estado del agente.
+
+Ejecutar:
+
+```bash
+streamlit run src/dashboard.py
+```
+
+Abrir en navegador:
+
+```
+http://localhost:8501
+```
+
+---
+
+# 📂 Estructura del proyecto
+
+```
+scout-ia/
+
+│
+├── data/
+│   └── jugadores.json
+│
+├── logs/
+│   └── logs.jsonl
+│
+├── src/
+│   │
+│   ├── main.py
+│   ├── memory.py
+│   ├── tools.py
+│   ├── logger.py
+│   ├── metrics.py
+│   └── dashboard.py
+│
+├── .env
+├── requirements.txt
+└── README.md
+```
+
+---
+
+# 📄 Descripción de archivos
+
+## main.py
+
+Archivo principal del agente.
+
+Funciones:
+
+- Carga de datos.
+- Recuperación RAG.
+- Planificación.
+- Integración con GPT-4o-mini.
+- Memoria.
+- Registro de métricas.
+
+---
+
+## memory.py
+
+Administra la memoria conversacional mediante LangChain.
+
 ---
 
 ## tools.py
 
-Herramienta auxiliar para búsqueda de jugadores(codigo utilizado).
+Contiene funciones auxiliares para búsqueda y filtrado de jugadores.
 
-import json
+---
 
-with open("data/jugadores.json", "r", encoding="utf-8") as file:
-    jugadores = json.load(file)
+## logger.py
 
-def buscar_jugadores(posicion_buscada):
+Gestiona los registros de ejecución del agente.
 
-    resultados = []
+---
 
-    for jugador in jugadores:
+## metrics.py
 
-        if jugador["posicion"].lower() == posicion_buscada.lower():
+Analiza:
 
-            resultados.append(jugador["nombre"])
+- Latencia.
+- Memoria.
+- Consistencia.
+- Errores.
+- Patrones de ejecución.
 
-    return resultados
-```
+---
+
+## dashboard.py
+
+Visualiza las métricas mediante Streamlit.
 
 ---
 
 # 💻 Requisitos previos
 
-Antes de ejecutar el proyecto, instalar:
+Instalar:
 
-* Python 3.11 o superior
-* pip
-* Git
-
-Descargas oficiales:
-
-* Python: https://www.python.org/downloads/
-* Git: https://git-scm.com/downloads
+- Python 3.11 o superior.
+- pip.
+- Git.
 
 Verificar instalación:
 
-```bash id="18bmmt"
+```bash
 python --version
+
 pip --version
+
 git --version
 ```
 
 ---
 
-# ▶️ Cómo ejecutar el proyecto
+# ▶️ Instalación del proyecto
 
 ## 1. Clonar repositorio
 
-```bash id="9bg1ha"
+```bash
 git clone https://github.com/jasvnn17/scout-ia.git
 ```
 
 ---
 
-## 2. Entrar al proyecto
+## 2. Ingresar al proyecto
 
+```bash
 cd scout-ia
 ```
 
@@ -214,114 +413,138 @@ cd scout-ia
 
 ## 3. Crear entorno virtual
 
+Windows:
+
+```bash
 python -m venv venv
 ```
 
----
+Activar:
 
-## 4. Activar entorno virtual
-
-### Windows
-
-
+```bash
 venv\Scripts\activate
 ```
 
-### Linux / Mac
+Linux/Mac:
 
+```bash
 source venv/bin/activate
 ```
 
 ---
 
-## 5. Instalar dependencias
+# 📦 Instalación de dependencias
 
+Ejecutar:
 
+```bash
 pip install -r requirements.txt
 ```
 
----
+Archivo `requirements.txt`:
 
-# 📦 Dependencias utilizadas
-
-Instalación manual utilizada durante el desarrollo:
-
-pip install openai
-pip install python-dotenv
-pip install langchain==0.1.20
-pip install langchain-community==0.0.38
-```
-
----
-
-# 📄 requirements.txt
-
-Contenido recomendado:
-
+```txt
 openai
 python-dotenv
 langchain==0.1.20
 langchain-community==0.0.38
 numpy==1.26.4
+pandas
+streamlit
+psutil
+matplotlib
 ```
 
 ---
 
-## 6. Configurar variables de entorno
+# 🔐 Configuración de variables de entorno
 
-Crear archivo `.env` en la raíz del proyecto:
+Crear archivo:
 
+```
+.env
+```
+
+Agregar:
+
+```env
 GITHUB_TOKEN=TU_TOKEN
 ```
 
+El archivo `.env` no debe ser publicado en GitHub.
+
 ---
 
-## 7. Ejecutar proyecto
+# ▶️ Ejecución del agente
 
+Ejecutar:
+
+```bash
 python src/main.py
+```
+
+Seleccionar estrategia:
+
+```
+1. Scouting general
+2. Talento Sub-20
+3. Talento oculto
+4. Fichajes recomendados
 ```
 
 ---
 
-# 📊 Ejemplos de uso
+# 🔒 Seguridad y uso responsable
 
-El sistema permite:
+El sistema incorpora:
 
-* Realizar scouting general
-* Recomendar jugadores Sub-20
-* Detectar talento oculto
-* Recomendar fichajes
-* Analizar rendimiento de jugadores
-
----
-
-# 🏗️ Arquitectura del agente
-
-El sistema utiliza una arquitectura modular basada en:
-
-* Retrieval (RAG)
-* LLM
-* Memoria conversacional
-* Planificación dinámica
-* Orquestación IA
+- Protección de credenciales mediante variables de entorno.
+- Validación de entradas.
+- Control de errores.
+- Restricción del modelo al contexto entregado.
+- Evita generación de información no comprobada.
 
 ---
 
-# 🧪 Evidencias de funcionamiento
+# 🔮 Mejoras futuras
 
-El sistema fue probado mediante:
+Las mejoras propuestas para futuras versiones son:
 
-* Consultas de scouting
-* Análisis de talento joven
-* Recomendaciones automáticas
-* Recuperación de contexto usando memoria
+## Implementación de embeddings
+
+Permitir búsquedas semánticas más precisas sobre grandes cantidades de jugadores.
+
+## Sistema de caché
+
+Reducir tiempos de respuesta almacenando consultas frecuentes.
+
+## Base de datos vectorial
+
+Aumentar escalabilidad para manejar miles de registros.
+
+## Monitoreo avanzado
+
+Integración futura con herramientas como Grafana o Kibana.
 
 ---
 
 # 📚 Referencias
 
-* LangChain. (2025). https://www.langchain.com/
-* OpenAI. (2025). https://openai.com/
-* Python Software Foundation. (2025). https://www.python.org/
+OpenAI. (2025). OpenAI Documentation.
 
----
+https://platform.openai.com/docs
+
+
+LangChain. (2025). LangChain Documentation.
+
+https://python.langchain.com/
+
+
+Streamlit. (2025). Streamlit Documentation.
+
+https://docs.streamlit.io/
+
+
+Python Software Foundation. (2025). Python Documentation.
+
+https://docs.python.org/
